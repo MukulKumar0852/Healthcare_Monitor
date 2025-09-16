@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Health Metric List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{% static 'monitoring/health_metric.css' %}" />
+</head>
+<body>
+  <div class="metrics-page-container">
+
+    <h1 class="list-title">Health Metrics List</h1>
+
+    <!-- Search Form -->
+    <form method="get" class="search-form" aria-label="Search health metrics by patient ID">
+      <input
+        type="text"
+        name="patient_id"
+        placeholder="Search Patient ID"
+        value="{{ patient_id }}"
+        class="search-input"
+        aria-label="Patient ID"
+      />
+      <button type="submit" class="search-btn" aria-label="Submit search">Search</button>
+    </form>
+
+    {% if not page_obj and patient_id %}
+      <p class="no-data">No health metrics found for "{{ patient_id }}".</p>
+    {% endif %}
+
+    <div class="table-holder">
+      <table class="metrics-table" aria-describedby="metrics-caption">
+        <caption id="metrics-caption">List of Health Metrics</caption>
+        <thead>
+          <tr>
+            <th scope="col">Patient ID</th>
+            <th scope="col">Patient Name</th>
+            <th scope="col">Heart Rate</th>
+            <th scope="col">Blood Pressure</th>
+            <th scope="col">Temperature</th>
+            <th scope="col">Oxygen Saturation</th>
+            <th scope="col">Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for metric in page_obj %}
+          <tr>
+            <td>{{ metric.patient_id }}</td>
+            <td>{{ metric.patient_name }}</td>
+            <td>{{ metric.heart_rate }}</td>
+            <td>{{ metric.blood_pressure }}</td>
+            <td>{{ metric.temperature }}</td>
+            <td>{{ metric.oxygen_saturation }}</td>
+            <td>{{ metric.timestamp }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="no-data">No health metrics found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    <nav class="pagination" role="navigation" aria-label="Pagination">
+      {% if page_obj.has_previous %}
+        <a href="?page=1{% if patient_id %}&patient_id={{ patient_id }}{% endif %}" aria-label="First page">&laquo; First</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if patient_id %}&patient_id={{ patient_id }}{% endif %}" aria-label="Previous page">Previous</a>
+      {% endif %}
+      <span aria-live="polite">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if patient_id %}&patient_id={{ patient_id }}{% endif %}" aria-label="Next page">Next</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if patient_id %}&patient_id={{ patient_id }}{% endif %}" aria-label="Last page">Last &raquo;</a>
+      {% endif %}
+    </nav>
+
+    <div class="footer-action">
+      <a href="{% url 'health_metric_form' %}" class="add-metric-btn">+ Add New Metric</a>
+    </div>
+
+  </div>
+</body>
+</html>
